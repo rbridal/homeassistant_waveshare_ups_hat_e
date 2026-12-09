@@ -5,7 +5,7 @@ from __future__ import annotations
 # Mirror of thresholds in sensor.py so tests stay independent of HA imports.
 RECHARGE_THRESHOLD = 95
 AC_PRESENT_MV = 1000
-DISCHARGE_CURRENT_MA = -10
+DISCHARGE_CURRENT_MA = -50
 LOW_BATTERY_PERCENTAGE = 20
 
 
@@ -107,6 +107,49 @@ class TestSystemStateE:
                     "battery_percent": 50,
                     "vbus_voltage": 15000,
                     "battery_current": -100,
+                    "is_charging": False,
+                }
+            )
+            == "on_battery"
+        )
+
+    def test_ok_when_drift_current_with_adapter_at_15v(self):
+        """-25 mA on a full pack with the adapter present is meter drift."""
+        assert (
+            system_state_e(
+                {
+                    "battery_percent": 100,
+                    "vbus_voltage": 15000,
+                    "battery_current": -25,
+                    "is_charging": True,
+                    "status": "fast_charging",
+                }
+            )
+            == "ok"
+        )
+
+    def test_on_battery_when_100ma_discharge_with_adapter_at_15v(self):
+        """-100 mA still counts as on battery even if VBUS reads ~15 V."""
+        assert (
+            system_state_e(
+                {
+                    "battery_percent": 100,
+                    "vbus_voltage": 15000,
+                    "battery_current": -100,
+                    "is_charging": False,
+                }
+            )
+            == "on_battery"
+        )
+
+    def test_on_battery_when_adapter_absent(self):
+        """Adapter at 0 V is on battery even below the 50 mA discharge floor."""
+        assert (
+            system_state_e(
+                {
+                    "battery_percent": 100,
+                    "vbus_voltage": 0,
+                    "battery_current": -25,
                     "is_charging": False,
                 }
             )

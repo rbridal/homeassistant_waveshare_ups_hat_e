@@ -32,8 +32,12 @@ RECHARGE_THRESHOLD = 95
 # VBUS (mV) above this means an AC adapter is present.
 AC_PRESENT_MV = 1000
 
-# Battery current (mA) below this (more negative) counts as discharging.
-DISCHARGE_CURRENT_MA = -10
+# Battery current (mA) at or below this counts as discharging.
+# A full pack on mains drifts to about -10..-25 mA under host load. Real
+# adapter-out discharge is ~160-200 mA, and with the adapter present the
+# reading never sat in the 30-100+ mA range, so 50 mA separates drift from
+# a real discharge.
+DISCHARGE_CURRENT_MA = -50
 
 SYSTEM_STATE_OPTIONS = ("ok", "recharging", "on_battery", "low_battery")
 
