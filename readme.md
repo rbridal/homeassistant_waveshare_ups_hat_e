@@ -62,9 +62,10 @@ The integration creates one **device** with all sensors and binary sensors attac
 
 **System state** rules:
 
-- **On Battery** / **Low Battery** — AC adapter absent (VBUS < 1 V) or pack is discharging
+- **On Battery** / **Low Battery** — AC adapter absent (VBUS < 1 V), or battery current ≤ −50 mA (discharging by 50 mA or more). **Low Battery** is that same condition with charge below 20%.
+- The 50 mA threshold separates sensor drift from a real discharge. A full pack on mains (adapter about 15 V, fast charging, 100%) lets the battery-current reading drift to about −10 to −25 mA, especially under higher host load. Over 7 days that drift accounted for 18 of 20 **On Battery** episodes. The 2 real outages had the adapter at 0 V and discharge of about 162–200 mA. With the adapter present, discharge stayed out of the 30–100+ mA range, so 50 mA keeps the drift in **OK** and still reports **On Battery** for a real discharge.
 - **Recharging** — AC present, charging, and battery < 95%
-- **OK** — otherwise (including float/trickle above 95%)
+- **OK** — AC present and battery current greater than −50 mA (including float/trickle above 95%)
 
 ## Enabling I2C
 
